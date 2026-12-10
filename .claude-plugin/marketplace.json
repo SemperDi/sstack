@@ -1,0 +1,13 @@
+{
+  "name": "sstack",
+  "description": "sstack 플러그인을 설치하기 위한 목록.",
+  "owner": {
+    "name": "SemperDi"
+  },
+  "plugins": [
+    {
+      "name": "sstack",
+      "source": "./"
+    }
+  ]
+}
