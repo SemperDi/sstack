@@ -46,7 +46,7 @@ claude plugin install sstack@sstack --scope user
 
 스크립트는 Windows PowerShell 5.1에서 확인했다. 다른 운영체제에서는 실행해 보지 않았다.
 
-스크립트를 고치면 `skills/setup-task-check/tests/run-tests.ps1`을 실행한다. `tests/cases`의 예시마다 통과와 실패가 맞는지 확인한다.
+스크립트를 고치면 `skills/setup-task-check/tests`의 두 스크립트를 실행한다. `run-tests.ps1`은 `cases`의 예시마다 통과와 실패가 맞는지 확인한다. `run-staged-test.ps1`은 임시 저장소를 만들어 스테이징한 내용을 검사하는지 확인한다.
 
 ## 지적 기록
 
