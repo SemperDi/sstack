@@ -1,0 +1,5 @@
+{
+  "glossary": "glossary.md",
+  "documents": ["tasks.md"],
+  "formats": ["list"]
+}

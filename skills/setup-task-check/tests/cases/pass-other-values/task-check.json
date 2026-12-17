@@ -1,0 +1,6 @@
+{
+  "glossary": "glossary.md",
+  "documents": ["docs/*.md"],
+  "formats": ["table", "document"],
+  "done": "끝"
+}
