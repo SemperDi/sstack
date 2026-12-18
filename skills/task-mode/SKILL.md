@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 업무는 프로젝트가 상태를 적어 관리하는 일 한 건이다. 원본은 업무와 상태를 적어 두기로 프로젝트가 정한 곳이다. 현황은 상태별 업무 건수다.
 
-원본의 위치는 프로젝트의 `task-check.json`에 있는 `documents`에서 읽는다. `task-check.json`은 `/sstack:setup-task-check`가 만드는 설정 파일이다. 이 파일이 없고 원본이 어디인지 알 수 없으면 사용자에게 묻는다.
+원본의 위치는 프로젝트의 `task-check.json`에 있는 `documents`에서 읽는다. `task-check.json`은 `/sstack:setup-project`나 `/sstack:setup-task-check`가 만드는 설정 파일이다. 이 파일이 없고 원본이 어디인지 알 수 없으면 사용자에게 묻는다.
 
 ## 상태
 

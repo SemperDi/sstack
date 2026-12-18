@@ -1,0 +1,8 @@
+{
+  "glossary": "docs/glossary.md",
+  "taskTables": ["TASKS.md"],
+  "required": ["README.md", "docs/decisions.md", "docs/work/README.md", "tools/check-docs.ps1", "tools/check-task.ps1", "tools/task-check.json", ".githooks/pre-commit"],
+  "indexes": ["docs/README.md"],
+  "indexMode": "folder",
+  "skipTerms": ["docs/research/"]
+}

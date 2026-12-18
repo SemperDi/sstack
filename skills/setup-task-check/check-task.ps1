@@ -1,8 +1,8 @@
 ﻿# 업무 상태 검사. sstack의 setup-task-check 스킬이 프로젝트에 복사한다.
-# 프로젝트마다 다른 내용은 같은 폴더의 task-check.json에 있다. 이 파일은 고치지 않는다. 스킬을 다시 실행하면 덮어쓴다.
+# 프로젝트마다 다른 내용은 같은 폴더의 task-check.json에 있다. 갱신할 때는 차이를 확인하고 승인한 뒤에만 교체한다.
 # -Staged를 붙이면 작업 폴더의 파일이 아니라 스테이징한 내용을 검사한다. 커밋 훅에서는 -Staged를 붙인다.
 # 이 파일은 UTF-8 (BOM 있음)으로 저장한다. Windows PowerShell 5.1은 BOM이 없으면 한글을 잘못 읽는다.
-param([string]$Root, [string]$Config, [switch]$Staged)
+param([string]$Root, [string]$Config, [switch]$Staged, [hashtable]$Pending)
 
 $ErrorActionPreference = 'Stop'
 if ('가'.Length -ne 1) { Write-Host 'check-task.ps1 must be saved as UTF-8 with BOM.'; exit 2 }
@@ -60,6 +60,9 @@ if ($Staged) {
     }
     if ($null -eq $configText) { Write-Output ('업무 상태 검사 실패: 스테이징한 설정 파일이 없음 ' + $Config); exit 1 }
 }
+elseif ($Pending -and $Pending.ContainsKey('tools/task-check.json')) {
+    $configText = $utf8.GetString($Pending['tools/task-check.json'])
+}
 else {
     if (-not (Test-Path -LiteralPath $Config -PathType Leaf)) { Write-Output ('업무 상태 검사 실패: 설정 파일이 없음 ' + $Config); exit 1 }
     $configText = [System.IO.File]::ReadAllText($Config, $utf8)
@@ -95,10 +98,11 @@ else {
         $all = @(& git -C $base -c core.quotepath=false ls-files --cached --others --exclude-standard)
         if ($LASTEXITCODE -ne 0) { $all = @() }
     }
-    if ($all.Count -eq 0) {
+    if (-not $Pending -and $all.Count -eq 0) {
         $all = @(Get-ChildItem -LiteralPath $base -Recurse -File | ForEach-Object { $_.FullName.Substring($base.Length + 1) -replace '\\', '/' })
     }
     $all = @($all | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $base $_) -PathType Leaf) })
+    if ($Pending) { $all += @($Pending.Keys | Where-Object { $all -cnotcontains $_ }) }
 }
 
 # 경로 형식(*, **, ?, [0-9])을 정규식으로 바꾼다.
@@ -145,6 +149,7 @@ $textCache = @{}
 function Get-TextLines([string]$rel) {
     if (-not $textCache.ContainsKey($rel)) {
         if ($Staged) { $raw = @(& git -C $base show (':./' + $rel)) }
+        elseif ($Pending -and $Pending.ContainsKey($rel)) { $raw = $utf8.GetString($Pending[$rel]) -split "\r?\n" }
         else { $raw = [System.IO.File]::ReadAllLines((Join-Path $base ($rel -replace '/', '\')), $utf8) }
         $out = New-Object System.Collections.Generic.List[string]
         $fence = ''

@@ -1,0 +1,5 @@
+{
+  "glossary": "docs/glossary.md",
+  "documents": ["TASKS.md"],
+  "formats": ["table"]
+}

@@ -1,72 +1,47 @@
 # sstack
 
-Claude Code 플러그인이다. 문서 작성, 프로젝트 관리, 업무 관리에 적용할 규칙을 스킬로 제공한다. 업무 상태 검사를 프로젝트에 설치하는 스킬도 있다.
+AI와 프로젝트를 진행하다 보면 문서는 계속 늘어나고,
+이미 정한 내용을 다시 설명하거나 지난 대화에서 무엇을 했는지
+찾아야 할 때가 많았다.
 
-| 스킬 | 명령 | 내용 | 쓰는 때 |
-|---|---|---|---|
-| `doc-mode` | `/sstack:doc-mode` | 독자가 읽는 문서를 쓰는 규칙 | 문서를 쓰거나 고칠 때 |
-| `project-mode` | `/sstack:project-mode` | 프로젝트가 작업을 거듭해도 어긋나지 않게 관리하는 규칙 | 문서 여러 개를 함께 관리하는 저장소에서 파일을 고칠 때 |
-| `task-mode` | `/sstack:task-mode` | 업무와 상태를 관리하는 규칙 | 업무를 등록하거나 상태를 바꾸거나 현황을 물을 때 |
-| `all` | `/sstack:all` | 위 세 스킬의 규칙을 함께 적용한다. 규칙은 세 스킬의 파일에서 읽는다 | 문서 저장소에서 작업할 때 |
-| `setup-task-check` | `/sstack:setup-task-check` | 업무 상태 검사를 프로젝트에 설치하거나 갱신한다. 규칙을 적용하는 스킬이 아니다 | 프로젝트에 검사를 처음 넣을 때, sstack을 올린 뒤 검사를 갱신할 때 |
+대화가 바뀌어도, 사용하는 AI가 달라져도
+프로젝트는 그대로 이어갈 수 있었으면 했다.
+
+그래서 sstack을 만들었다.
+
+직접 프로젝트를 진행하며 사용한 문서 작성 방식과
+업무 관리 원칙, 검사 도구를 모은 Claude Code 플러그인이다.
+
+## 관리 원칙
+
+- 같은 내용은 한 곳에만 적고 다른 문서에서는 링크한다.
+- 업무를 나누면 최하위 업무에만 상태를 적는다.
+- 업무 상태와 문서 링크는 커밋할 때 자동으로 검사한다.
 
 ## 설치
+
+Claude Code에서 실행한다.
 
 ```
 /plugin marketplace add SemperDi/sstack
 /plugin install sstack@sstack
 ```
 
-저장소를 내려받은 폴더에서 설치하려면 터미널에서 실행한다.
+프로젝트 설정과 커밋 검사에는 Git과 Windows PowerShell이 필요하다.
 
-```
-claude plugin marketplace add <폴더 경로>
-claude plugin install sstack@sstack --scope user
-```
+| 시점 | 명령 | 역할 |
+|---|---|---|
+| 프로젝트를 처음 설정할 때 | `/sstack:setup-project` | 문서 구조와 커밋 검사 설정 |
+| 새 대화에서 작업을 시작할 때 | `/sstack:all` | 문서 작성, 프로젝트 관리, 업무 관리 규칙 적용 |
 
-설치하지 않고 한 번만 쓰려면 `claude --plugin-dir <폴더 경로>`로 시작한다.
+## 기본 구조
 
-## 사용
-
-작업을 시작할 때 쓸 스킬의 명령을 입력한다. 문서 저장소에서는 `/sstack:all`을 입력한다. 입력한 대화에서만 규칙이 적용된다. 입력하지 않으면 아무것도 적용되지 않는다.
-
-규칙은 글로 적은 지시다. 지켜졌는지 확인하지는 않는다. 반드시 지켜져야 하는 규칙은 각 프로젝트의 검사 스크립트로 만든다.
-
-## 업무 상태 검사
-
-업무는 프로젝트가 상태를 적어 관리하는 일 한 건이다. `/sstack:setup-task-check`는 업무의 상태가 프로젝트가 정한 값인지 커밋 전에 확인하는 검사를 프로젝트에 설치한다.
-
-| 프로젝트에 생기는 것 | 내용 |
+| 위치 | 용도 |
 |---|---|
-| `check-task.ps1` | 검사 스크립트. 모든 프로젝트가 같은 파일을 쓴다 |
-| `task-check.json` | 설정 파일. 상태 값을 정한 문서, 검사할 파일, 상태를 적는 형식을 적는다 |
-| 커밋 훅의 한 줄 | 커밋 전에 스크립트를 실행한다 |
+| [`TASKS.md`](skills/setup-project/templates/TASKS.md) | 업무와 진행 상태 |
+| [`docs/work/`](skills/setup-project/templates/docs/work/README.md) | 주제별 본문과 실험 결과 |
+| [`docs/decisions.md`](skills/setup-project/templates/docs/decisions.md) | 결정 내용과 근거 |
+| [`docs/glossary.md`](skills/setup-project/templates/docs/glossary.md) | 용어와 상태 값 |
+| [`docs/README.md`](skills/setup-project/templates/docs/README.md) | 문서 목록과 관리 원칙 |
 
-상태를 읽는 형식은 표의 "상태" 칸, 목록 항목 앞의 `[값]`, 문서의 "문서 상태" 줄 세 가지다. 상태 값의 기본은 대기, 진행, 완료이고 프로젝트가 바꿀 수 있다. 설정 항목과 검사하는 내용은 [스킬 파일](skills/setup-task-check/SKILL.md)에 있다.
-
-스크립트는 Windows PowerShell 5.1에서 확인했다. 다른 운영체제에서는 실행해 보지 않았다.
-
-스크립트를 고치면 `skills/setup-task-check/tests`의 두 스크립트를 실행한다. `run-tests.ps1`은 `cases`의 예시마다 통과와 실패가 맞는지 확인한다. `run-staged-test.ps1`은 임시 저장소를 만들어 스테이징한 내용을 검사하는지 확인한다.
-
-## 지적 기록
-
-`doc-mode`와 `project-mode`는 프로젝트 루트에 `sstack-feedback.md`를 만들고, 사용자가 쓰는 방식이나 관리 방식을 지적할 때마다 한 건씩 적는다. 적는 기준과 전달 방법은 [양식 파일](skills/doc-mode/feedback-template.md)에 있다.
-
-## 규칙을 고치는 기준
-
-관리자(이 저장소의 규칙을 고치는 사람)가 규칙을 고칠 때 따른다.
-
-| 기준 | 내용 |
-|---|---|
-| 규칙 한 줄에 동작 하나 | 여러 조건을 한 줄에 엮지 않는다 |
-| 번호 고정 | 번호는 sstack 전체에서 하나로 쓴다. 규칙을 지우거나 다른 스킬로 옮겨도 번호를 당기지 않는다 |
-| 이유는 커밋 메시지에 | 규칙을 넣거나 고친 이유는 그 커밋의 메시지에 적는다. 스킬에는 규칙 문장만 둔다 |
-| 추가 조건 | 같은 지적이 두 번 나왔고 검사로 만들 수 없을 때만 추가한다. 새 스킬을 만들 때의 첫 규칙에는 적용하지 않는다 |
-| 검사로 옮긴 규칙 | 스킬에서 지운다 |
-| 프로젝트 내용 | 특정 프로젝트, 회사, 제품, 사람의 이름과 내용을 넣지 않는다 |
-| 스킬 하나에 용도 하나 | 다른 용도의 규칙은 스킬을 새로 만든다 |
-| 배포 | 규칙을 고치면 `.claude-plugin/plugin.json`의 `version`을 올린다. 올리기 전에는 설치한 쪽에 반영되지 않는다 |
-
-## 참고
-
-규칙의 일부는 pstack(`cursor/plugins` 저장소의 플러그인)의 원칙을 참고해 한국어 문서 작업에 맞게 다시 썼다.
+[사용 설명서](docs/guide.md) · [관리자 안내](docs/maintenance.md)
